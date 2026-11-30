@@ -67,6 +67,7 @@ export async function recommend(profile, schemes, { rank = rankWithService } = {
     scored = new Map(payloadSchemes.map((s) => [s.id, scoreScheme(profile, s)]));
   }
 
+  const tierRank = (tier) => (tier === 'eligible' ? 0 : 1);
   const results = evaluated
     .map((r) => ({
       schemeId: r.schemeId,
@@ -74,7 +75,7 @@ export async function recommend(profile, schemes, { rank = rankWithService } = {
       eligibility: { passedRules: r.passedRules, unknownRules: r.unknownRules, missingInputs: r.missingInputs },
       ...scored.get(r.schemeId),
     }))
-    .sort((a, b) => b.score - a.score || a.schemeId - b.schemeId);
+    .sort((a, b) => tierRank(a.tier) - tierRank(b.tier) || b.score - a.score || a.schemeId - b.schemeId);
 
   return { ranked_by: rankedBy, model_version: modelVersion, results };
 }

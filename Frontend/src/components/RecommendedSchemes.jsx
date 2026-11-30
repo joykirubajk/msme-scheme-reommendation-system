@@ -80,6 +80,11 @@ const RecommendedSchemes = ({ schemes, isLoading, rankedBy }) => {
   const eligibleCount = schemes.filter((s) => s.tier !== 'possibly_eligible').length;
   const possibleCount = schemes.filter((s) => s.tier === 'possibly_eligible').length;
   const possiblePart = possibleCount > 0 ? t('andPossiblyEligible', { possible: possibleCount }) : '';
+  const orderedSchemes = [...schemes].sort((a, b) => {
+    const ra = a.tier === 'possibly_eligible' ? 1 : 0;
+    const rb = b.tier === 'possibly_eligible' ? 1 : 0;
+    return ra - rb;
+  });
 
   return (
     <div className="schemes-container">
@@ -96,7 +101,7 @@ const RecommendedSchemes = ({ schemes, isLoading, rankedBy }) => {
       </div>
 
       <div className="schemes-grid">
-        {schemes.map((scheme) => {
+        {orderedSchemes.map((scheme) => {
           const isExpanded = expandedSchemes[scheme.id] || false;
           const simplifiedDesc = simplifyDescription(scheme.description);
           const truncatedDesc = truncateText(simplifiedDesc, 150);
